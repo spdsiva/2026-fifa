@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - World Cup Prediction</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        h1 { text-align: center; color: #ffd200; margin-bottom: 30px; }
+        h2 { color: #ffd200; margin: 20px 0 15px; }
+
+        .card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #ccc;
+            font-size: 0.9rem;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #ffd200;
+        }
+        .form-group select option { background: #1a1a2e; color: #fff; }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            transition: transform 0.2s;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-primary { background: linear-gradient(135deg, #f7971e, #ffd200); color: #1a1a2e; }
+        .btn-success { background: #2ed573; color: #1a1a2e; }
+        .btn-danger { background: #ff6b6b; color: #fff; }
+
+        .link-output {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(46, 213, 115, 0.1);
+            border: 1px solid rgba(46, 213, 115, 0.3);
+            border-radius: 10px;
+            word-break: break-all;
+        }
+        .link-output a { color: #2ed573; text-decoration: none; }
+        .link-output a:hover { text-decoration: underline; }
+
+        .match-list { margin-top: 20px; }
+        .match-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .match-item .match-info { flex: 1; }
+        .match-item .match-actions { display: flex; gap: 8px; }
+        .match-item .match-actions button {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            border-radius: 6px;
+        }
+
+        .copy-btn {
+            background: #ffd200;
+            color: #1a1a2e;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        #status-msg {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+        }
+        #status-msg.success { display: block; background: rgba(46,213,115,0.2); color: #2ed573; }
+        #status-msg.error { display: block; background: rgba(255,107,107,0.2); color: #ff6b6b; }
+
+        .results-section { margin-top: 20px; }
+        .results-form { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+        .results-form .form-group { margin-bottom: 0; flex: 1; min-width: 100px; }
+
+        /* ── Tab Navigation ── */
+        .tab-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 24px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 12px;
+            padding: 8px;
+        }
+        .tab-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: #aaa;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            white-space: nowrap;
+        }
+        .tab-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        .tab-btn.active { background: linear-gradient(135deg, #f7971e, #ffd200); color: #1a1a2e; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* ── Auth Overlay ── */
+        #auth-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 10, 20, 0.97);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10001;
+        }
+        #auth-overlay .card { max-width: 360px; width: 90%; text-align: center; }
+        #auth-overlay h2 { margin-bottom: 20px; }
+        #auth-error { color: #ff6b6b; margin-top: 10px; font-size: 0.88rem; display: none; }
+
+        /* ── Custom Modal ── */
+        #custom-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+        #custom-modal {
+            background: #1a1a2e;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 16px;
+            padding: 28px 32px;
+            max-width: 420px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+        }
+        #custom-modal-icon { font-size: 2rem; margin-bottom: 12px; }
+        #custom-modal-msg { font-size: 1rem; line-height: 1.5; margin-bottom: 22px; color: #e0e0e0; }
+        #custom-modal-btns { display: flex; justify-content: center; gap: 12px; }
+        #custom-modal-btns button { min-width: 90px; }
+
+        /* ── Mobile Responsive ── */
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            .card { padding: 16px; }
+            .form-row { grid-template-columns: 1fr; }
+            #dashboard-grid { grid-template-columns: 1fr !important; }
+            .match-item { flex-direction: column; align-items: flex-start; gap: 8px; }
+            .match-item .match-actions { flex-wrap: wrap; }
+            .leaderboard-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+            .leaderboard-scroll table { min-width: 420px; }
+            .predictions-grid { grid-template-columns: 1fr !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Auth Overlay -->
+    <div id="auth-overlay" style="display:none">
+        <div class="card">
+            <h2>🔐 Admin Access</h2>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="auth-password" placeholder="Enter admin password"
+                    onkeydown="if(event.key==='Enter') verifyPassword()" autofocus>
+            </div>
+            <button class="btn btn-primary" style="width:100%; margin-top:10px;" onclick="verifyPassword()">Unlock</button>
+            <div id="auth-error">Incorrect password. Please try again.</div>
+        </div>
+    </div>
+
+    <!-- Custom Modal -->
+    <div id="custom-modal-backdrop" style="display:none;">
+        <div id="custom-modal">
+            <div id="custom-modal-icon"></div>
+            <div id="custom-modal-msg"></div>
+            <div id="custom-modal-btns"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>⚙️ Admin Panel</h1>
+
+        <nav class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab('tab-dashboard')">🏠 Dashboard</button>
+            <button class="tab-btn" onclick="switchTab('tab-create')">➕ Create Match</button>
+            <button class="tab-btn" onclick="switchTab('tab-matches')">📋 Matches</button>
+            <button class="tab-btn" onclick="switchTab('tab-leaderboard')">🥇 Leaderboard</button>
+            <button class="tab-btn" onclick="switchTab('tab-predictions')">📊 Predictions</button>
+            <button class="tab-btn" onclick="switchTab('tab-announcements')">📢 Announcements</button>
+            <button class="tab-btn" style="color:#ff6b6b; display:none;" onclick="switchTab('tab-reset')">🗑️ Reset</button>
+        </nav>
+
+        <!-- Dashboard -->
+        <div class="tab-panel active" id="tab-dashboard">
+        <div class="card">
+            <h2>🏠 Dashboard</h2>
+            <div id="dashboard-stats" style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px;"></div>
+            <div id="dashboard-grid" style="display:grid; grid-template-columns:1fr 280px; gap:20px; align-items:start;">
+                <div>
+                    <h3 style="color:#ffd200; margin-bottom:12px; font-size:0.9rem; letter-spacing:.06em;">TODAY'S MATCHES</h3>
+                    <div id="dashboard-matches"><p style="color:#aaa;">Loading...</p></div>
+                </div>
+                <div>
+                    <h3 style="color:#ffd200; margin-bottom:12px; font-size:0.9rem; letter-spacing:.06em;">LEADERBOARD</h3>
+                    <div id="dashboard-leaderboard"><p style="color:#aaa;">Loading...</p></div>
+                </div>
+            </div>
+        </div>
+        </div><!-- /tab-dashboard -->
+
+        <!-- Create Match -->
+        <div class="tab-panel" id="tab-create">
+        <div class="card">
+            <h2>➕ Create Match</h2>
+            <form id="create-match-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Tournament</label>
+                        <select id="tournament-select">
+                            <option value="">-- Select Tournament --</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Home Team</label>
+                        <select id="home-team" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Away Team</label>
+                        <select id="away-team" required></select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Match Date</label>
+                        <input type="date" id="match-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Kickoff Time (IST)</label>
+                        <input type="time" id="match-time" required placeholder="19:30">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Venue (optional)</label>
+                        <input type="text" id="match-venue" placeholder="Stadium, City">
+                    </div>
+                    <div class="form-group">
+                        <label>Group (optional)</label>
+                        <input type="text" id="match-group" placeholder="A, B, C...">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Match ID (auto-generated, editable)</label>
+                        <input type="text" id="match-id" placeholder="Will be auto-generated">
+                    </div>
+                </div>
+                <button type="submit" id="create-match-btn" class="btn btn-primary">⚡ Create Match</button>
+            </form>
+
+            <div id="status-msg"></div>
+            <div id="link-output" class="link-output" style="display:none;"></div>
+            <div id="matchid-output" class="link-output" style="display:none;"></div>
+        </div>
+        </div><!-- /tab-create -->
+
+        <!-- Existing Matches -->
+        <div class="tab-panel" id="tab-matches">
+        <div class="card">
+            <h2>📋 Matches</h2>
+            <div style="display:flex; gap:6px; margin-bottom:16px; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:12px;">
+                <button id="sub-tab-active" onclick="switchMatchTab('active')"
+                    style="padding:6px 18px; border:none; border-radius:8px; cursor:pointer; font-family:'Poppins',sans-serif; font-size:0.85rem; font-weight:600; background:linear-gradient(135deg,#f7971e,#ffd200); color:#1a1a2e;">
+                    ⚡ Active
+                </button>
+                <button id="sub-tab-completed" onclick="switchMatchTab('completed')"
+                    style="padding:6px 18px; border:none; border-radius:8px; cursor:pointer; font-family:'Poppins',sans-serif; font-size:0.85rem; font-weight:600; background:rgba(255,255,255,0.08); color:#aaa;">
+                    ✅ Completed
+                </button>
+            </div>
+            <div id="matches-list" class="match-list"></div>
+        </div>
+        </div><!-- /tab-matches -->
+
+        <!-- Leaderboard -->
+        <div class="tab-panel" id="tab-leaderboard">
+        <div class="card">
+            <h2>🏆 Leaderboard</h2>
+            <div class="leaderboard-scroll">
+            <table id="admin-leaderboard" style="width:100%; border-collapse:collapse; display:none;">
+                <thead>
+                    <tr style="border-bottom:1px solid rgba(255,255,255,0.2);">
+                        <th style="padding:8px; text-align:left; color:#ffd200;">Rank</th>
+                        <th style="padding:8px; text-align:left; color:#ffd200;">Name</th>
+                        <th style="padding:8px; text-align:center; color:#ffd200;">Points</th>
+                        <th style="padding:8px; text-align:center; color:#ffd200;">Exact</th>
+                        <th style="padding:8px; text-align:center; color:#ffd200;">Winners</th>
+                        <th style="padding:8px; text-align:center; color:#ffd200;">Played</th>
+                    </tr>
+                </thead>
+                <tbody id="admin-leaderboard-body"></tbody>
+            </table>
+            </div><!-- /leaderboard-scroll -->
+            <p id="leaderboard-empty" style="color:#aaa;">Loading…</p>
+        </div>
+        </div><!-- /tab-leaderboard -->
+
+        <!-- Active Predictions -->
+        <div class="tab-panel" id="tab-predictions">
+        <div class="card">
+            <h2>📊 Predictions</h2>
+            <p style="color:#aaa; font-size:0.85rem; margin-bottom:14px;">Showing today's matches with predictions by default. Search by Match ID to look up any match.</p>
+            <div class="form-row" style="margin-bottom:12px;">
+                <div class="form-group">
+                    <label>Search by Match ID</label>
+                    <input type="text" id="predictions-match-id" placeholder="e.g. mexico-vs-south-africa-2026-06-12"
+                        oninput="if(!this.value.trim()) loadPredictions()">
+                </div>
+                <div class="form-group" style="display:flex; align-items:end; gap:8px;">
+                    <button class="btn btn-primary" onclick="loadPredictions()">🔍 Search</button>
+                    <button class="btn" style="background:rgba(255,255,255,0.08); color:#aaa;" onclick="document.getElementById('predictions-match-id').value=''; loadPredictions()">✕ Clear</button>
+                </div>
+            </div>
+            <div id="predictions-count" style="color:#aaa; font-size:0.85rem; margin-bottom:10px;"></div>
+            <div id="predictions-list" style="max-height:520px; overflow-y:auto;">
+                <p style="color:#aaa;">Loading…</p>
+            </div>
+        </div>
+        </div><!-- /tab-predictions -->
+
+        <!-- Announcements Manager -->
+        <div class="tab-panel" id="tab-announcements">
+        <div class="card">
+            <h2>📢 Announcements</h2>
+            <p style="color:#aaa; font-size:0.85rem; margin-bottom:12px;">Add news that scrolls in the live ticker on the main page.</p>
+
+            <!-- Quick-fill templates -->
+            <div style="margin-bottom:14px;">
+                <span style="font-size:0.75rem; color:#aaa; font-weight:600; text-transform:uppercase; letter-spacing:0.05em;">Quick fill →</span>
+                <button class="copy-btn" style="margin-left:8px;" onclick="annTemplate('result')">⚽ Match Result</button>
+                <button class="copy-btn" style="margin-left:6px;" onclick="annTemplate('leaderboard')">🏆 Leaderboard Update</button>
+                <button class="copy-btn" style="margin-left:6px;" onclick="annTemplate('reminder')">⏰ Prediction Reminder</button>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="ann-type" onchange="updateAnnPreview()">
+                        <option value="announce">📢 Announcement (blue)</option>
+                        <option value="hot">🔥 Hot / Breaking (red)</option>
+                        <option value="fun">😂 Fun / Did you know (amber)</option>
+                        <option value="tip">💡 Tip (green)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Title <span style="color:#aaa; font-weight:400;">(optional)</span></label>
+                    <input type="text" id="ann-title" placeholder="e.g. 🔥 Breaking News!" oninput="updateAnnPreview()">
+                </div>
+            </div>
+            <div class="form-group">
+                <label style="display:flex; justify-content:space-between;">
+                    <span>Text / Body</span>
+                    <span id="ann-char-count" style="color:#aaa; font-size:0.78rem; font-weight:400;">0 chars</span>
+                </label>
+                <input type="text" id="ann-text" placeholder="Full news text here..." oninput="updateAnnPreview()">
+            </div>
+
+            <!-- Ticker preview -->
+            <div style="margin:10px 0 14px; overflow:hidden; border-radius:8px; background:#0a0a1a; border:1px solid rgba(255,255,255,0.1);">
+                <div style="font-size:0.68rem; color:#aaa; padding:4px 10px; border-bottom:1px solid rgba(255,255,255,0.07); text-transform:uppercase; letter-spacing:0.05em;">📺 Ticker preview</div>
+                <div style="padding:8px 12px; min-height:32px; display:flex; align-items:center; gap:10px;">
+                    <span id="ann-preview-badge" style="font-size:0.72rem; font-weight:700; white-space:nowrap; color:#60a5fa;">📢 Announcement</span>
+                    <span id="ann-preview-text" style="font-size:0.82rem; color:#e8e8e8;">Your text will appear here…</span>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:5px; flex-wrap:wrap;">
+                <button class="btn btn-primary" onclick="addAnnouncement()">➕ Add</button>
+            </div>
+            <div id="ann-status" style="margin-top:10px;"></div>
+            <div id="ann-list" style="margin-top:16px; display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+        </div><!-- /tab-announcements -->
+
+        <!-- Reset / Clear Data -->
+        <div class="tab-panel" id="tab-reset">
+        <div class="card">
+            <h2>🗑️ Reset / Clear Data</h2>
+            <p style="color:#ff8080; font-size:0.88rem; margin-bottom:20px;">⚠️ These actions permanently delete records from the database. They cannot be undone.</p>
+
+            <div style="display:flex; flex-direction:column; gap:14px;">
+
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 18px; background:rgba(255,255,255,0.04); border-radius:10px; border:1px solid rgba(255,255,255,0.08);">
+                    <div>
+                        <div style="font-weight:600;">Predictions</div>
+                        <div style="color:#aaa; font-size:0.82rem;">Delete all submitted predictions from the database</div>
+                    </div>
+                    <button class="btn btn-danger" onclick="resetData('predictions')">Clear</button>
+                </div>
+
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 18px; background:rgba(255,255,255,0.04); border-radius:10px; border:1px solid rgba(255,255,255,0.08);">
+                    <div>
+                        <div style="font-weight:600;">Leaderboard</div>
+                        <div style="color:#aaa; font-size:0.82rem;">Reset all points and rankings to zero</div>
+                    </div>
+                    <button class="btn btn-danger" onclick="resetData('leaderboard')">Clear</button>
+                </div>
+
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 18px; background:rgba(255,255,255,0.04); border-radius:10px; border:1px solid rgba(255,255,255,0.08);">
+                    <div>
+                        <div style="font-weight:600;">Matches</div>
+                        <div style="color:#aaa; font-size:0.82rem;">Clear manually created matches only (WC 2026 matches are kept)</div>
+                    </div>
+                    <button class="btn btn-danger" onclick="resetData('matches')">Clear</button>
+                </div>
+
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 18px; background:rgba(255,255,255,0.04); border-radius:10px; border:1px solid rgba(255,255,255,0.08);">
+                    <div>
+                        <div style="font-weight:600;">Announcements</div>
+                        <div style="color:#aaa; font-size:0.82rem;">Delete all ticker announcements</div>
+                    </div>
+                    <button class="btn btn-danger" onclick="resetData('announcements')">Clear</button>
+                </div>
+
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 18px; background:rgba(255,40,40,0.10); border-radius:10px; border:1px solid rgba(255,80,80,0.30);">
+                    <div>
+                        <div style="font-weight:700; color:#ff6b6b;">⚠️ Reset Everything</div>
+                        <div style="color:#aaa; font-size:0.82rem;">Clear Predictions + Leaderboard + Manual Matches + Announcements (WC2026 matches kept)</div>
+                    </div>
+                    <button class="btn btn-danger" onclick="resetData('all')">Reset All</button>
+                </div>
+
+            </div>
+            <div id="reset-status" style="margin-top:16px;"></div>
+        </div>
+        </div><!-- /tab-reset -->
+
+    </div>
+
+    <script src="config.js"></script>
+    <script>
+        // ── Utilities ─────────────────────────────────────────────
+        function escapeHtml(str) {
+            if (str == null) return '';
+            return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+        }
+
+        // ── Auth disabled ─────────────────────────────────────────
+
+        function verifyPassword() {
+            const input = document.getElementById('auth-password').value;
+            if (input === CONFIG.ADMIN_PASSWORD) {
+                sessionStorage.setItem('adminAuth', 'true');
+                document.getElementById('auth-overlay').style.display = 'none';
+                prefetchAll();
+                loadDashboard();
+            } else {
+                document.getElementById('auth-error').style.display = 'block';
+                document.getElementById('auth-password').value = '';
+                document.getElementById('auth-password').focus();
+            }
+        }
+
+        // ── Data cache (TTL = 60s per key) ─────────────────────────
+        const _cache = {};
+        const CACHE_TTL = 60000; // ms
+
+        function cacheSet(key, data) {
+            _cache[key] = { data, ts: Date.now() };
+        }
+        function cacheGet(key) {
+            const entry = _cache[key];
+            if (!entry) return null;
+            if (Date.now() - entry.ts > CACHE_TTL) { delete _cache[key]; return null; }
+            return entry.data;
+        }
+        function cacheInvalidate(key) { delete _cache[key]; }
+
+        // Prefetch all tab data in parallel right after login
+        async function prefetchAll() {
+            const tid = getSelectedTournament();
+            await Promise.allSettled([
+                fetchMatchesData(tid),
+                fetchLeaderboardData(tid),
+                fetchAnnouncementsData(),
+                fetchPredictionsData(tid)
+            ]);
+        }
+
+        // ── Admin fetch helpers ───────────────────────────────────
+        async function adminPost(url, body) {
+            const res = await fetch(CONFIG.API_BASE + url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify(body)
+            });
+            const text = await res.text();
+            let parsed;
+            try { parsed = JSON.parse(text); }
+            catch (_) { parsed = { success: false, message: text.slice(0, 120) }; }
+            return { ok: res.ok, status: res.status, json: () => parsed };
+        }
+
+        async function adminPatch(url, body) {
+            const res = await fetch(CONFIG.API_BASE + url, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify(body)
+            });
+            const text = await res.text();
+            let parsed;
+            try { parsed = JSON.parse(text); }
+            catch (_) { parsed = { success: false, message: text.slice(0, 120) }; }
+            return { ok: res.ok, status: res.status, json: () => parsed };
+        }
+
+        async function adminDelete(url) {
+            const res = await fetch(CONFIG.API_BASE + url, {
+                method: 'DELETE',
+                credentials: 'same-origin'
+            });
+            const text = await res.text();
+            let parsed;
+            try { parsed = JSON.parse(text); }
+            catch (_) { parsed = { success: false, message: text.slice(0, 120) }; }
+            return { ok: res.ok, json: () => parsed };
+        }
+
+        async function adminGet(url) {
+            const res = await fetch(CONFIG.API_BASE + url, { credentials: 'same-origin' });
+            const text = await res.text();
+            let parsed;
+            try { parsed = JSON.parse(text); }
+            catch (_) { parsed = { success: false, message: text.slice(0, 120) }; }
+            return { ok: res.ok, status: res.status, json: () => parsed };
+        }
+
+        // ── Custom Modal helpers ───────────────────────────────────────
+        function showModal(icon, msg, buttons) {
+            document.getElementById('custom-modal-icon').textContent = icon;
+            document.getElementById('custom-modal-msg').innerHTML = msg;
+            const btnsEl = document.getElementById('custom-modal-btns');
+            btnsEl.innerHTML = '';
+            buttons.forEach(b => {
+                const btn = document.createElement('button');
+                btn.className = 'btn ' + (b.cls || 'btn-primary');
+                btn.textContent = b.label;
+                btn.onclick = () => {
+                    if (!b.keepOpen) document.getElementById('custom-modal-backdrop').style.display = 'none';
+                    if (b.action) b.action();
+                };
+                btnsEl.appendChild(btn);
+            });
+            document.getElementById('custom-modal-backdrop').style.display = 'flex';
+        }
+
+        function modalAlert(icon, msg) {
+            return new Promise(resolve => {
+                showModal(icon, msg, [{ label: 'OK', cls: 'btn-primary', action: resolve }]);
+            });
+        }
+
+        function modalConfirm(icon, msg) {
+            return new Promise(resolve => {
+                showModal(icon, msg, [
+                    { label: 'Cancel', cls: 'btn-primary', action: () => resolve(false) },
+                    { label: 'Yes, clear', cls: 'btn-danger', action: () => resolve(true) }
+                ]);
+            });
+        }
+
+        function switchTab(id) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelector(`.tab-btn[onclick="switchTab('${id}')"]`).classList.add('active');
+
+            // Clear all status messages and output boxes when switching tabs
+            document.querySelectorAll('#status-msg, #result-status, #reset-status, #ann-status').forEach(el => {
+                el.style.display = 'none';
+                el.className = '';
+                el.innerHTML = '';
+            });
+            document.querySelectorAll('#link-output, #matchid-output').forEach(el => {
+                el.style.display = 'none';
+                el.innerHTML = '';
+            });
+
+            // Auto-load data for relevant tabs (uses cache when fresh)
+            if (id === 'tab-dashboard') loadDashboard();
+            if (id === 'tab-matches') loadMatches();
+            if (id === 'tab-leaderboard') loadLeaderboard();
+            if (id === 'tab-announcements') loadAnnouncements();
+            if (id === 'tab-predictions') loadPredictions();
+        }
+
+        async function resetData(target) {
+            const labels = {
+                predictions: 'all Predictions',
+                leaderboard: 'the Leaderboard',
+                matches: 'all Matches',
+                announcements: 'all Announcements',
+                all: 'EVERYTHING (Predictions, Leaderboard, Matches, Announcements)'
+            };
+            const confirmed = await modalConfirm('⚠️', `Are you sure you want to clear <strong>${labels[target]}</strong>?<br><br>This <strong>cannot</strong> be undone.`);
+            if (!confirmed) return;
+
+            const statusEl = document.getElementById('reset-status');
+            // Find the button that triggered this and disable it
+            const btn = [...document.querySelectorAll('.btn-danger')].find(b => b.getAttribute('onclick') === `resetData('${target}')`);
+            const originalText = btn ? btn.textContent : '';
+            if (btn) { btn.disabled = true; btn.textContent = '⏳ Clearing…'; }
+
+            statusEl.style.display = '';
+            statusEl.innerHTML = '<span style="color:#ffd200;">⏳ Clearing...</span>';
+            statusEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            try {
+                const res = await adminPost('/api/reset', { target });
+                const data = res.json();
+                if (data.success) {
+                    statusEl.innerHTML = `<span style="color:#2ed573; font-weight:600;">✅ ${data.message}</span>`;
+                } else {
+                    statusEl.innerHTML = `<span style="color:#ff6b6b;">❌ ${data.message}</span>`;
+                }
+            } catch (err) {
+                statusEl.innerHTML = `<span style="color:#ff6b6b;">❌ Network error: ${err.message}</span>`;
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = originalText; }
+                statusEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        // ── Dashboard ─────────────────────────────────────────────────────────
+        async function loadDashboard() {
+            const tid = getSelectedTournament();
+            const [matchData, lbData] = await Promise.allSettled([
+                fetchMatchesData(tid),
+                fetchLeaderboardData(tid)
+            ]);
+
+            renderDashboardMatches(matchData.status === 'fulfilled' ? matchData.value : null);
+            renderDashboardLeaderboard(lbData.status === 'fulfilled' ? lbData.value : null);
+        }
+
+        function renderDashboardMatches(data) {
+            const el = document.getElementById('dashboard-matches');
+            const statsEl = document.getElementById('dashboard-stats');
+            if (!data || !data.success) {
+                el.innerHTML = '<p style="color:#ff6b6b;">Failed to load matches.</p>';
+                return;
+            }
+
+            const all = data.matches || [];
+            // Today in IST
+            const todayIST = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+            const toIST = iso => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+
+            const open  = all.filter(m => m.status === 'open');
+            const closed = all.filter(m => m.status === 'closed');
+            const completed = all.filter(m => m.status === 'completed');
+
+            // Stats bar
+            statsEl.innerHTML = [
+                { label: 'Open', val: open.length, color: '#2ed573' },
+                { label: 'Closed', val: closed.length, color: '#ff6b6b' },
+                { label: 'Completed', val: completed.length, color: '#ffd200' },
+                { label: 'Total', val: all.length, color: '#aaa' }
+            ].map(s => `<div style="background:rgba(255,255,255,0.05); border-radius:10px; padding:10px 18px; text-align:center; min-width:80px;">
+                <div style="font-size:1.5rem; font-weight:800; color:${s.color};">${s.val}</div>
+                <div style="font-size:0.75rem; color:#aaa; margin-top:2px;">${s.label}</div>
+            </div>`).join('');
+
+            // Show today's matches + next-day matches kicking off before 8am IST
+            const tomorrowIST = new Date(Date.now() + 86400000).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+            const toISTHour = iso => parseInt(new Date(iso).toLocaleString('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', hour12: false }), 10);
+            let matches = open.filter(m => {
+                const d = toIST(m.date);
+                if (d === todayIST) return true;
+                if (d === tomorrowIST && toISTHour(m.date) < 8) return true;
+                return false;
+            });
+            // Fallback: nothing today — show next available day
+            if (!matches.length && open.length) {
+                const nextDate = toIST(open[0].date);
+                matches = open.filter(m => toIST(m.date) === nextDate);
+            }
+            const sectionLabel = matches.length
+                ? `${new Date().toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' })} · ${matches.length} match${matches.length !== 1 ? 'es' : ''}`
+                : 'No upcoming matches';
+
+            if (!matches.length) {
+                el.innerHTML = '<p style="color:#aaa; font-size:0.85rem;">No matches today. Check the Matches tab for all matches.</p>';
+                return;
+            }
+
+            el.innerHTML = `<p style="color:#aaa; font-size:0.78rem; margin-bottom:10px;">${sectionLabel} — ${matches.length} match${matches.length !== 1 ? 'es' : ''}</p>` +
+                matches.map(m => {
+                    const statusColor = m.status === 'open' ? '#2ed573' : m.status === 'closed' ? '#ff6b6b' : '#ffd200';
+                    const statusLabel = m.status === 'open' ? '🟢 Open' : m.status === 'closed' ? '🔴 Closed' : '✅ Done';
+                    const scoreLabel  = m.status === 'completed' && m.actualGoalsHome != null
+                        ? `<span style="color:#2ed573; font-weight:800; font-size:0.88rem;">${m.actualGoalsHome} – ${m.actualGoalsAway}</span>`
+                        : '';
+                    const timeIST = new Date(m.date).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
+                    const dateIST = new Date(m.date).toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' });
+                    return `<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; background:rgba(255,255,255,0.04); border-radius:10px; margin-bottom:8px; border:1px solid rgba(255,255,255,0.07); flex-wrap:wrap;">
+                        <div style="flex:1; min-width:160px;">
+                            <div style="font-weight:700; font-size:0.9rem;">${escapeHtml(m.homeTeam)} <span style="color:#ffd200;">vs</span> ${escapeHtml(m.awayTeam)}</div>
+                            <div style="font-size:0.75rem; color:#aaa; margin-top:2px;">📅 ${dateIST} · 🕐 ${timeIST} IST${m.group ? ` · Group ${escapeHtml(m.group)}` : ''}</div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <span style="font-size:0.78rem; font-weight:700; color:${statusColor};">${statusLabel}</span>
+                            ${scoreLabel}
+                            ${m.status === 'open'
+                                ? `<button class="btn btn-danger" style="padding:4px 10px; font-size:0.75rem;" onclick="dashEndMatch('${m.matchId}', this)">⚽ End & Score</button>`
+                                : m.status === 'closed'
+                                    ? `<button class="btn btn-success" style="padding:4px 10px; font-size:0.75rem;" onclick="dashReopenMatch('${m.matchId}', this)">🔓 Open</button>`
+                                    : ''
+                            }
+                            ${m.status === 'closed'
+                                ? `<button class="btn btn-primary" style="padding:4px 10px; font-size:0.75rem;" onclick="prefillResult('${m.matchId}')">⚽ Result</button>`
+                                : ''
+                            }
+                        </div>
+                    </div>`;
+                }).join('');
+        }
+
+        function renderDashboardLeaderboard(data) {
+            const el = document.getElementById('dashboard-leaderboard');
+            if (!data || !data.success || !data.leaderboard.length) {
+                el.innerHTML = '<p style="color:#aaa; font-size:0.85rem;">No leaderboard data yet.</p>';
+                return;
+            }
+            el.innerHTML = data.leaderboard.slice(0, 10).map((e, i) => {
+                const rank = i + 1;
+                const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank + '.';
+                return `<div style="display:flex; align-items:center; gap:10px; padding:8px 12px; background:rgba(255,255,255,0.04); border-radius:8px; margin-bottom:6px;">
+                    <span style="min-width:28px; font-size:0.85rem;">${medal}</span>
+                    <span style="flex:1; font-size:0.88rem; font-weight:600;">${escapeHtml(e.name)}</span>
+                    <span style="color:#ffd200; font-weight:800; font-size:0.9rem;">${e.points}pt</span>
+                </div>`;
+            }).join('');
+        }
+
+        async function dashEndMatch(matchId, btn) {
+            btn.disabled = true;
+            endMatchWithResult(matchId,
+                () => { cacheInvalidate(`matches_${getSelectedTournament()}`); loadDashboard(); },
+                () => { btn.disabled = false; }
+            );
+        }
+
+        async function dashReopenMatch(matchId, btn) {
+            btn.disabled = true;
+            const res = await fetch(CONFIG.API_BASE + `/api/matches/${encodeURIComponent(matchId)}/status`, {
+                method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin', body: JSON.stringify({ status: 'open' })
+            });
+            const d = (await res.json());
+            if (d.success) { cacheInvalidate(`matches_${getSelectedTournament()}`); loadDashboard(); }
+            else { btn.disabled = false; alert('Error: ' + (d.message || 'Unknown error')); }
+        }
+
+        function prefillResult(matchId) {
+            endMatchWithResult(matchId, () => { loadDashboard(); loadMatches(); }, () => {});
+        }
+
+        // Populate tournament select
+        const tournamentSelect = document.getElementById('tournament-select');
+        CONFIG.TOURNAMENTS.forEach(t => {
+            tournamentSelect.add(new Option(t.name, t.id));
+        });
+        if (CONFIG.TOURNAMENTS.length > 0) {
+            tournamentSelect.value = CONFIG.TOURNAMENTS[0].id;
+        }
+
+        function getSelectedTournament() {
+            return tournamentSelect.value;
+        }
+
+        // ── WC browser functions removed — all 72 matches already seeded ──
+
+        // Populate team selects
+        const teams = Object.keys(CONFIG.COUNTRY_CODES).sort();
+        const homeSelect = document.getElementById('home-team');
+        const awaySelect = document.getElementById('away-team');
+
+        teams.forEach(team => {
+            homeSelect.add(new Option(team, team));
+            awaySelect.add(new Option(team, team));
+        });
+
+        // Auto-generate match ID
+        homeSelect.addEventListener('change', generateMatchId);
+        awaySelect.addEventListener('change', generateMatchId);
+        document.getElementById('match-date').addEventListener('change', generateMatchId);
+
+        function generateMatchId() {
+            const home = homeSelect.value;
+            const away = awaySelect.value;
+            const date = document.getElementById('match-date').value;
+            if (home && away && date) {
+                const id = `${home.toLowerCase().replace(/\s+/g, '-')}-vs-${away.toLowerCase().replace(/\s+/g, '-')}-${date}`;
+                document.getElementById('match-id').value = id;
+            }
+        }
+
+        // Create match form
+        document.getElementById('create-match-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const tournamentId = getSelectedTournament();
+            if (!tournamentId) {
+                showStatus('Please select a tournament first', 'error');
+                return;
+            }
+
+            const payload = {
+                matchId: document.getElementById('match-id').value.trim(),
+                tournamentId: tournamentId,
+                homeTeam: homeSelect.value,
+                awayTeam: awaySelect.value,
+                date: document.getElementById('match-date').value + 'T' + (document.getElementById('match-time').value || '19:30'),
+                venue: document.getElementById('match-venue').value.trim(),
+                group: document.getElementById('match-group').value.trim()
+            };
+
+            if (!payload.matchId) {
+                showStatus('Please fill all required fields', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('create-match-btn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Generating...';
+
+            // Hide previous outputs
+            document.getElementById('link-output').style.display = 'none';
+            document.getElementById('matchid-output').style.display = 'none';
+
+            try {
+                const response = await adminPost('/api/matches', payload);
+
+                const result = response.json();
+
+                const linkOutput = document.getElementById('link-output');
+                if (result.success) {
+                    linkOutput.style.display = 'block';
+                    linkOutput.style.background = 'rgba(46,213,115,0.12)';
+                    linkOutput.style.borderColor = 'rgba(46,213,115,0.4)';
+                    linkOutput.innerHTML = `
+                        <div style="color:#2ed573; font-weight:700; margin-bottom:8px;">✅ Match created!</div>
+                        <div style="font-size:0.85rem;">
+                            <span style="color:#aaa;">Match ID: </span>
+                            <code style="color:#ffd200;">${payload.matchId}</code>
+                            <button class="copy-btn" onclick="copyToast('${payload.matchId}', this)" style="margin-left:10px;">📋 Copy ID</button>
+                        </div>
+                    `;
+                    linkOutput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    linkOutput.style.display = 'block';
+                    linkOutput.style.background = 'rgba(255,107,107,0.1)';
+                    linkOutput.style.borderColor = 'rgba(255,107,107,0.3)';
+                    linkOutput.innerHTML = `<div style="color:#ff6b6b; font-weight:600;">❌ ${result.message || 'Failed to create match'}</div>
+                        <div style="color:#aaa; font-size:0.82rem; margin-top:4px;">If the match already exists, try changing the Match ID field and resubmitting.</div>`;
+                    linkOutput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            } catch (err) {
+                const linkOutput = document.getElementById('link-output');
+                linkOutput.style.display = 'block';
+                linkOutput.style.background = 'rgba(255,107,107,0.1)';
+                linkOutput.style.borderColor = 'rgba(255,107,107,0.3)';
+                linkOutput.innerHTML = `
+                    <div style="color:#ff6b6b; font-weight:600;">❌ Request failed</div>
+                    <div style="color:#aaa; font-size:0.82rem; margin-top:6px;">${err.message}</div>
+                    <div style="color:#888; font-size:0.78rem; margin-top:4px;">Check that the server is running.</div>
+                `;
+                linkOutput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '⚡ Create Match & Generate Link';
+            }
+        });
+
+        // Load matches (filtered by tournament)
+        let _allMatches = [];
+        let _matchSubTab = 'active';
+
+        function switchMatchTab(which) {
+            _matchSubTab = which;
+            const activeBtn    = document.getElementById('sub-tab-active');
+            const completedBtn = document.getElementById('sub-tab-completed');
+            const on  = 'background:linear-gradient(135deg,#f7971e,#ffd200); color:#1a1a2e;';
+            const off = 'background:rgba(255,255,255,0.08); color:#aaa;';
+            activeBtn.style.cssText    = `padding:6px 18px; border:none; border-radius:8px; cursor:pointer; font-family:'Poppins',sans-serif; font-size:0.85rem; font-weight:600; ${which==='active'?on:off}`;
+            completedBtn.style.cssText = `padding:6px 18px; border:none; border-radius:8px; cursor:pointer; font-family:'Poppins',sans-serif; font-size:0.85rem; font-weight:600; ${which==='completed'?on:off}`;
+            renderMatchList();
+        }
+
+        function renderMatchList() {
+            const listEl  = document.getElementById('matches-list');
+            const baseUrl = window.location.href.replace('admin.html', 'index.html');
+            const filtered = _allMatches.filter(m =>
+                _matchSubTab === 'completed' ? m.status === 'completed' : m.status !== 'completed'
+            );
+            if (!filtered.length) {
+                listEl.innerHTML = `<p style="color:#aaa;">No ${_matchSubTab} matches found.</p>`;
+                return;
+            }
+
+            function renderItem(m) {
+                const scoreTag = m.status === 'completed'
+                    ? `<span style="color:#2ed573; margin-left:8px; font-size:0.82rem;">✅ ${m.actualGoalsHome ?? '?'} – ${m.actualGoalsAway ?? '?'} · ${m.actualWinner ?? ''}</span>`
+                    : '';
+                const closedTag = m.status === 'closed'
+                    ? `<span style="color:#ff6b6b; margin-left:8px; font-size:0.82rem;">🔒 Closed</span>`
+                    : '';
+                const pinnedTag = m.pinned
+                    ? `<span style="color:#ffd200; margin-left:8px; font-size:0.82rem;">📌 Pinned</span>`
+                    : '';
+                const endBtn = m.status === 'open'
+                    ? `<button class="copy-btn" style="background:#ff6b6b; color:#fff;" onclick="endMatch('${m.matchId}', this)">⚽ End & Score</button>`
+                    : '';
+                const closeBtn = m.status === 'open'
+                    ? `<button class="copy-btn" style="background:#e67e22; color:#fff;" onclick="closeMatch('${m.matchId}', this)">🔒 Close</button>`
+                    : '';
+                const reopenBtn = (m.status === 'closed' || m.status === 'completed')
+                    ? `<button class="copy-btn" style="background:#2ed573; color:#1a1a2e;" onclick="reopenMatch('${m.matchId}', this)">🔓 Re-open</button>`
+                    : '';
+                const scoreBtn = m.status === 'closed'
+                    ? `<button class="copy-btn" style="background:#f7971e; color:#1a1a2e;" onclick="scoreMatch('${m.matchId}', this)">⚽ Set Score</button>`
+                    : '';
+                const pinBtn = m.status === 'open'
+                    ? `<button class="copy-btn" style="background:${m.pinned ? '#ffd200' : 'rgba(255,255,255,0.12)'}; color:${m.pinned ? '#1a1a2e' : '#aaa'};" onclick="togglePin('${m.matchId}', ${m.pinned ? 'true' : 'false'}, this)">${m.pinned ? '📌 Unpin' : '📌 Pin'}</button>`
+                    : '';
+                return `
+                    <div class="match-item">
+                        <div class="match-info">
+                            <strong>${m.homeTeam} vs ${m.awayTeam}</strong>
+                            ${m.group ? `<span style="color:#ffd200; margin-left:8px;">[Group ${m.group}]</span>` : ''}
+                            ${scoreTag}${closedTag}${pinnedTag}
+                            <br><small style="color:#aaa;">${m.date} | ${m.venue || ''} | ID: ${m.matchId}</small>
+                        </div>
+                        <div class="match-actions">
+                            <button class="copy-btn" onclick="copyToast('${m.matchId}', this)">📋 Copy ID</button>
+                            ${pinBtn}${closeBtn}${endBtn}${scoreBtn}${reopenBtn}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (_matchSubTab !== 'completed') {
+                const open   = filtered.filter(m => m.status === 'open')
+                                       .sort((a, b) => new Date(a.date) - new Date(b.date));
+                const closed = filtered.filter(m => m.status === 'closed')
+                                       .sort((a, b) => new Date(a.date) - new Date(b.date));
+                const sectionHeader = (label, color, count) =>
+                    `<div style="margin:18px 0 8px; font-size:0.78rem; font-weight:700; color:${color}; letter-spacing:0.05em; text-transform:uppercase;">${label} (${count})</div>`;
+                let html = '';
+                if (closed.length) {
+                    html += sectionHeader('🟡 Closed — Awaiting Score', '#ffd200', closed.length);
+                    html += closed.map(renderItem).join('');
+                }
+                if (open.length) {
+                    // Group open matches by IST date
+                    const byDate = {};
+                    open.forEach(m => {
+                        const d = new Date(m.date).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+                        if (!byDate[d]) byDate[d] = [];
+                        byDate[d].push(m);
+                    });
+                    const dates = Object.keys(byDate).sort();
+                    dates.forEach(d => {
+                        const friendly = new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+                        html += sectionHeader(`📅 ${friendly}`, '#aaa', byDate[d].length);
+                        html += byDate[d].map(renderItem).join('');
+                    });
+                }
+                listEl.innerHTML = html;
+            } else {
+                listEl.innerHTML = filtered.map(renderItem).join('');
+            }
+        }
+
+        async function fetchMatchesData(tournamentId) {
+            const key = `matches_${tournamentId}`;
+            const cached = cacheGet(key);
+            if (cached) return cached;
+            const url = `/api/matches?tournamentId=${encodeURIComponent(tournamentId)}`;
+            const response = await adminGet(url);
+            const data = response.json();
+            if (data.success) cacheSet(key, data);
+            return data;
+        }
+
+        function endMatch(matchId, btn) {
+            btn.disabled = true;
+            endMatchWithResult(matchId,
+                () => {
+                    const m = _allMatches.find(x => x.matchId === matchId);
+                    if (m) m.status = 'completed';
+                    cacheInvalidate(`matches_${getSelectedTournament()}`);
+                    renderMatchList();
+                },
+                () => { btn.disabled = false; btn.textContent = '🔒 End Match'; }
+            );
+        }
+
+        function scoreMatch(matchId, btn) {
+            btn.disabled = true;
+            endMatchWithResult(matchId,
+                () => {
+                    const m = _allMatches.find(x => x.matchId === matchId);
+                    if (m) m.status = 'completed';
+                    cacheInvalidate(`matches_${getSelectedTournament()}`);
+                    renderMatchList();
+                },
+                () => { btn.disabled = false; btn.textContent = '⚽ Set Score'; }
+            );
+        }
+
+        // Shared end-match modal — asks for score then submits result
+        function endMatchWithResult(matchId, onSuccess, onCancel) {
+            // Parse team names from matchId slug: home-team-vs-away-team-YYYY-MM-DD
+            const parts = matchId.split('-vs-');
+            let homeName = 'Home', awayName = 'Away';
+            if (parts.length === 2) {
+                homeName = parts[0].split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+                const awayWithDate = parts[1];
+                const dm = awayWithDate.match(/^(.+)-\d{4}-\d{2}-\d{2}$/);
+                awayName = dm ? dm[1].split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') : awayWithDate;
+            }
+
+            const formHtml = `
+                <p style="color:#aaa; font-size:0.85rem; margin-bottom:16px;">Enter the final score to close and update the leaderboard.</p>
+                <div style="display:flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap;">
+                    <div style="text-align:center;">
+                        <div style="font-size:0.78rem; color:#ffd200; margin-bottom:6px;">${homeName}</div>
+                        <input id="em-home" type="number" min="0" max="30" value="0"
+                            style="width:64px; text-align:center; font-size:1.5rem; font-weight:800; padding:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); border-radius:8px; color:#fff;">
+                    </div>
+                    <div style="font-size:1.8rem; font-weight:900; color:#aaa; padding-top:20px;">–</div>
+                    <div style="text-align:center;">
+                        <div style="font-size:0.78rem; color:#ffd200; margin-bottom:6px;">${awayName}</div>
+                        <input id="em-away" type="number" min="0" max="30" value="0"
+                            style="width:64px; text-align:center; font-size:1.5rem; font-weight:800; padding:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); border-radius:8px; color:#fff;">
+                    </div>
+                </div>
+                <div id="em-error" style="color:#ff6b6b; font-size:0.82rem; margin-top:10px; min-height:1em;"></div>`;
+
+            showModal('⚽', formHtml, [
+                { label: 'Cancel', cls: 'btn-primary', action: () => { if (onCancel) onCancel(); } },
+                {
+                    label: '✅ Save Result & End',
+                    cls: 'btn-success',
+                    keepOpen: true,
+                    action: async () => {
+                        const h = parseInt(document.getElementById('em-home').value);
+                        const a = parseInt(document.getElementById('em-away').value);
+                        if (isNaN(h) || isNaN(a) || h < 0 || a < 0) {
+                            await modalAlert('⚠️', 'Please enter valid goal scores (0 or more).');
+                            endMatchWithResult(matchId, onSuccess, onCancel);
+                            return;
+                        }
+                        const winner = h > a ? homeName : a > h ? awayName : 'draw';
+                        const res = await adminPost(`/api/matches/${encodeURIComponent(matchId)}/result`, {
+                            actualGoalsHome: h, actualGoalsAway: a, actualWinner: winner
+                        });
+                        const d = res.json();
+                        if (d.success) {
+                            await modalAlert('✅', `Result saved! ${homeName} ${h} – ${a} ${awayName}<br><span style="color:#ffd200;">Winner: ${winner === 'draw' ? 'Draw 🤝' : winner}</span>`);
+                            if (onSuccess) onSuccess();
+                        } else {
+                            await modalAlert('❌', d.message || 'Failed to save result.');
+                            if (onCancel) onCancel();
+                        }
+                    }
+                }
+            ]);
+        }
+
+        async function togglePin(matchId, currentlyPinned, btn) {
+            btn.disabled = true;
+            btn.textContent = '…';
+            const res = await adminPatch(`/api/matches/${encodeURIComponent(matchId)}/pin`, { pinned: !currentlyPinned });
+            const data = res.json();
+            if (data.success) {
+                const m = _allMatches.find(x => x.matchId === matchId);
+                if (m) m.pinned = data.pinned === 1;
+                cacheInvalidate(`matches_${getSelectedTournament()}`);
+                renderMatchList();
+            } else {
+                btn.disabled = false;
+                btn.textContent = currentlyPinned ? '📌 Unpin' : '📌 Pin';
+            }
+        }
+
+        async function closeMatch(matchId, btn) {
+            btn.disabled = true;
+            btn.textContent = '…';
+            const res = await fetch(CONFIG.API_BASE + `/api/matches/${encodeURIComponent(matchId)}/status`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ status: 'closed' })
+            });
+            const data = await res.json();
+            if (data.success) {
+                const m = _allMatches.find(x => x.matchId === matchId);
+                if (m) m.status = 'closed';
+                renderMatchList();
+                loadDashboard();
+            } else {
+                btn.disabled = false;
+                btn.textContent = '🔒 Close';
+                alert('Error: ' + (data.message || 'Unknown error'));
+            }
+        }
+
+        async function reopenMatch(matchId, btn) {
+            const m = _allMatches.find(x => x.matchId === matchId);
+            const isCompleted = m && m.status === 'completed';
+            const msg = isCompleted
+                ? `Re-open completed match "${matchId}"?\n\nThis will CLEAR the score and allow new predictions.`
+                : `Re-open match "${matchId}"?\n\nThis will allow new predictions again.`;
+            if (!confirm(msg)) return;
+            btn.disabled = true;
+            btn.textContent = '…';
+            const res = await fetch(CONFIG.API_BASE + `/api/matches/${encodeURIComponent(matchId)}/status`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ status: 'open', clearScore: isCompleted })
+            });
+            const data = await res.json();
+            if (data.success) {
+                if (m) {
+                    m.status = 'open';
+                    if (isCompleted) { m.actualGoalsHome = null; m.actualGoalsAway = null; m.actualWinner = null; }
+                }
+                renderMatchList();
+                loadDashboard();
+            } else {
+                btn.disabled = false;
+                btn.textContent = '🔓 Re-open';
+                alert('Error: ' + (data.message || 'Unknown error'));
+            }
+        }
+
+        async function loadMatches() {
+            const listEl = document.getElementById('matches-list');
+            const tournamentId = getSelectedTournament();
+            const cached = cacheGet(`matches_${tournamentId}`);
+            if (!cached) listEl.innerHTML = '<p style="color:#aaa;">Loading...</p>';
+            try {
+                const data = await fetchMatchesData(tournamentId);
+                if (data.success && data.matches.length > 0) {
+                    _allMatches = data.matches;
+                    renderMatchList();
+                } else {
+                    _allMatches = [];
+                    listEl.innerHTML = '<p style="color:#aaa;">No matches found for this tournament.</p>';
+                }
+            } catch (err) {
+                listEl.innerHTML = `<p style="color:#ff6b6b;">Error: ${err.message}</p>`;
+            }
+        }
+
+        function copyLink(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                const msg = text.startsWith('http') ? 'Link copied to clipboard!' : 'Match ID copied to clipboard!';
+                modalAlert('📋', msg);
+            });
+        }
+
+        function copyToast(text, btn) {
+            navigator.clipboard.writeText(text).then(() => {
+                const original = btn.textContent;
+                btn.textContent = '✅ Copied!';
+                btn.style.background = '#2ed573';
+                setTimeout(() => {
+                    btn.textContent = original;
+                    btn.style.background = '';
+                }, 2000);
+            });
+        }
+
+        function showStatus(msg, type) {
+            const el = document.getElementById('status-msg');
+            el.style.display = 'none'; // reset inline style first
+            el.className = '';
+            // Force reflow so the transition triggers
+            void el.offsetHeight;
+            el.textContent = msg;
+            el.className = type;
+            clearTimeout(el._hideTimer);
+            el._hideTimer = setTimeout(() => {
+                el.style.display = 'none';
+                el.className = '';
+            }, 5000);
+        }
+
+        // Load leaderboard
+        async function fetchLeaderboardData(tournamentId) {
+            const key = `leaderboard_${tournamentId}`;
+            const cached = cacheGet(key);
+            if (cached) return cached;
+            const url = `/api/leaderboard?tournamentId=${encodeURIComponent(tournamentId)}`;
+            const response = await adminGet(url);
+            const data = response.json();
+            if (data.success) cacheSet(key, data);
+            return data;
+        }
+
+        async function loadLeaderboard() {
+            const tournamentId = getSelectedTournament();
+            const emptyEl = document.getElementById('leaderboard-empty');
+            const tableEl = document.getElementById('admin-leaderboard');
+            const tbody = document.getElementById('admin-leaderboard-body');
+            const cached = cacheGet(`leaderboard_${tournamentId}`);
+            if (!cached) { emptyEl.textContent = 'Loading...'; tableEl.style.display = 'none'; }
+
+            try {
+                const data = await fetchLeaderboardData(tournamentId);
+                if (data.success && data.leaderboard.length > 0) {
+                    tbody.innerHTML = data.leaderboard.map((entry, idx) => {
+                        const rank = idx + 1;
+                        const rankDisplay = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank;
+                        return `<tr style="border-bottom:1px solid rgba(255,255,255,0.05);">
+                            <td style="padding:8px;">${rankDisplay}</td>
+                            <td style="padding:8px;">${entry.name}<div style="font-size:0.72rem;color:#556;">${entry.phone || ''}</div></td>
+                            <td style="padding:8px; font-weight:600; color:#ffd200; text-align:center;">${entry.points}</td>
+                            <td style="padding:8px; text-align:center; color:#aaa;">${entry.exactScores || 0}</td>
+                            <td style="padding:8px; text-align:center; color:#aaa;">${entry.correctWinners || 0}</td>
+                            <td style="padding:8px; text-align:center; color:#aaa;">${entry.predictionsCount || 0}</td>
+                        </tr>`;
+                    }).join('');
+                    tableEl.style.display = 'table';
+                    emptyEl.style.display = 'none';
+                } else {
+                    emptyEl.textContent = 'No leaderboard data yet.';
+                    emptyEl.style.display = 'block';
+                    tableEl.style.display = 'none';
+                }
+            } catch (err) {
+                emptyEl.textContent = `Error: ${err.message}`;
+                emptyEl.style.color = '#ff6b6b';
+            }
+        }
+
+        // Load predictions
+        async function fetchPredictionsData(tournamentId, matchId) {
+            const key = `predictions_${tournamentId}_${matchId || ''}`;
+            const cached = cacheGet(key);
+            if (cached) return cached;
+            let url = `/api/predictions`;
+            if (matchId) url += `?matchId=${encodeURIComponent(matchId)}`;
+            const response = await adminGet(url);
+            const data = response.json();
+            if (data.success) cacheSet(key, data);
+            return data;
+        }
+
+        async function loadPredictions() {
+            const matchId = document.getElementById('predictions-match-id').value.trim();
+            const listEl  = document.getElementById('predictions-list');
+            const countEl = document.getElementById('predictions-count');
+            listEl.innerHTML = '<p style="color:#aaa;">Loading…</p>';
+            countEl.textContent = '';
+
+            try {
+                if (matchId) {
+                    // ── Search mode: single match by ID ──
+                    const res  = await adminGet(`/api/predictions?matchId=${encodeURIComponent(matchId)}`);
+                    const data = res.json();
+                    if (!data.success) throw new Error(data.message || 'API error');
+                    renderPredictionColumns(data.predictions, countEl, listEl);
+                } else {
+                    // ── Default: today's open matches (same IST-day logic as public page) ──
+                    const mRes  = await adminGet(`/api/matches?tournamentId=${encodeURIComponent(getSelectedTournament())}`);
+                    const mData = mRes.json();
+                    if (!mData.success) throw new Error('Failed to load matches');
+
+                    const toIST = iso => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+                    const toISTHour = iso => parseInt(new Date(iso).toLocaleString('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', hour12: false }), 10);
+                    const todayIST    = toIST(new Date().toISOString());
+                    const tomorrowIST = new Date(Date.now() + 86400000).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+
+                    const open = (mData.matches || [])
+                        .filter(m => m.status === 'open')
+                        .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+                    let todayOpen = open.filter(m => {
+                        const d = toIST(m.date);
+                        if (d === todayIST) return true;
+                        if (d === tomorrowIST && toISTHour(m.date) < 8) return true;
+                        return false;
+                    });
+                    if (!todayOpen.length && open.length) {
+                        const nextDay = toIST(open[0].date);
+                        todayOpen = open.filter(m => toIST(m.date) === nextDay);
+                    }
+
+                    if (!todayOpen.length) {
+                        listEl.innerHTML = '<p style="color:#aaa;">No open matches right now. Use search to look up predictions by match ID.</p>';
+                        return;
+                    }
+
+                    // Fetch predictions for each open match in parallel
+                    const results = await Promise.all(
+                        todayOpen.map(m => adminGet(`/api/predictions?matchId=${encodeURIComponent(m.matchId)}`).then(r => ({ match: m, preds: r.json().predictions || [] })))
+                    );
+
+                    const totalCount = results.reduce((s, r) => s + r.preds.length, 0);
+                    const dayLabel   = 'Today';
+                    countEl.textContent = `${dayLabel} · ${results.length} match${results.length !== 1 ? 'es' : ''} · ${totalCount} prediction${totalCount !== 1 ? 's' : ''}`;
+
+                    // Side-by-side grid
+                    listEl.innerHTML = `<div class="predictions-grid" style="display:grid; grid-template-columns:repeat(${Math.min(results.length, 3)}, 1fr); gap:16px; align-items:start;">
+                        ${results.map(({ match: m, preds }) => renderMatchPredCard(m, preds)).join('')}
+                    </div>`;
+                }
+            } catch (err) {
+                listEl.innerHTML = `<p style="color:#ff6b6b;">Error: ${err.message}</p>`;
+            }
+        }
+
+        function renderMatchPredCard(match, preds) {
+            const timeIST = new Date(match.date).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
+            const rows = preds.length
+                ? preds.map(p => `
+                    <div style="display:flex; justify-content:space-between; align-items:baseline; padding:7px 10px; border-radius:8px; background:rgba(255,255,255,0.04); margin-bottom:5px;">
+                        <div>
+                            <span style="font-weight:700; font-size:0.88rem;">${escapeHtml(p.userName)}</span>
+                            <span style="color:#888; font-size:0.73rem; margin-left:5px;">${p.phone}</span>
+                        </div>
+                        <div style="text-align:right;">
+                            <span style="color:#ffd200; font-weight:800; font-size:0.9rem;">${p.predictedHomeGoals}&thinsp;– ${p.predictedAwayGoals}</span>
+                            <span style="color:#2ed573; font-size:0.72rem; display:block;">${escapeHtml(p.predictedWinner === 'draw' ? 'Draw 🤝' : p.predictedWinner)}</span>
+                        </div>
+                    </div>`).join('')
+                : '<p style="color:#555; font-size:0.82rem; padding:8px 0;">No predictions yet.</p>';
+
+            return `<div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:14px;">
+                <div style="margin-bottom:10px;">
+                    <div style="font-weight:800; color:#ffd200; font-size:0.95rem;">${escapeHtml(match.homeTeam)} <span style="color:#fff;">vs</span> ${escapeHtml(match.awayTeam)}</div>
+                    <div style="color:#aaa; font-size:0.75rem; margin-top:2px;">🕐 ${timeIST} IST${match.group ? ` · Group ${match.group}` : ''}</div>
+                    <div style="color:#2ed573; font-size:0.72rem; margin-top:2px;">💬 ${preds.length} prediction${preds.length !== 1 ? 's' : ''}</div>
+                </div>
+                <div style="max-height:340px; overflow-y:auto;">${rows}</div>
+            </div>`;
+        }
+
+        function renderPredictionColumns(predictions, countEl, listEl) {
+            if (!predictions.length) {
+                listEl.innerHTML = '<p style="color:#aaa;">No predictions found.</p>';
+                return;
+            }
+            // Group by matchId
+            const groups = {};
+            const order  = [];
+            for (const p of predictions) {
+                if (!groups[p.matchId]) { groups[p.matchId] = { preds: [], match: p }; order.push(p.matchId); }
+                groups[p.matchId].preds.push(p);
+            }
+            countEl.textContent = `${order.length} match${order.length !== 1 ? 'es' : ''} · ${predictions.length} prediction${predictions.length !== 1 ? 's' : ''}`;
+            listEl.innerHTML = `<div class="predictions-grid" style="display:grid; grid-template-columns:repeat(${Math.min(order.length, 3)}, 1fr); gap:16px; align-items:start;">
+                ${order.map(mid => {
+                    const { preds, match: first } = groups[mid];
+                    const fakeMatch = { matchId: mid, homeTeam: first.homeTeam, awayTeam: first.awayTeam, date: first.timestamp, group: '' };
+                    return renderMatchPredCard(fakeMatch, preds);
+                }).join('')}
+            </div>`;
+        }
+
+        // ── Announcements ──────────────────────────────────────
+        const typeColors = { announce: '#60a5fa', hot: '#f87171', fun: '#f59e0b', tip: '#34d399' };
+        const typeLabels = { announce: '📢 Announcement', hot: '🔥 Hot', fun: '😂 Fun', tip: '💡 Tip' };
+
+        async function fetchAnnouncementsData() {
+            const cached = cacheGet('announcements');
+            if (cached) return cached;
+            const res = await adminGet(`/api/announcements`);
+            const data = res.json();
+            if (data.success) cacheSet('announcements', data);
+            return data;
+        }
+
+        async function loadAnnouncements() {
+            const listEl = document.getElementById('ann-list');
+            const cached = cacheGet('announcements');
+            if (!cached) listEl.innerHTML = '<p style="color:#aaa;">Loading...</p>';
+            try {
+                const data = await fetchAnnouncementsData();
+                if (!data.success) throw new Error(data.message);
+                if (!data.announcements.length) {
+                    listEl.innerHTML = '<p style="color:#aaa;">No announcements yet.</p>';
+                    return;
+                }
+                const deleteAllBtn = `<div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+                    <button class="btn btn-danger" style="font-size:0.78rem; padding:5px 14px;" onclick="deleteAllAnnouncements()">🗑 Delete All</button>
+                </div>`;
+                listEl.innerHTML = deleteAllBtn + data.announcements.map(a => `
+                    <div style="display:flex; justify-content:space-between; align-items:center;
+                                padding:10px 14px; background:rgba(255,255,255,0.04);
+                                border-radius:8px; border-left:3px solid ${typeColors[a.type] || '#60a5fa'};">
+                        <div style="flex:1; min-width:0;">
+                            <span style="color:${typeColors[a.type] || '#60a5fa'}; font-size:0.75rem; font-weight:700;">
+                                ${typeLabels[a.type] || a.type}
+                            </span>
+                            ${a.title ? `<div style="font-weight:600; margin:2px 0;">${escapeHtml(a.title)}</div>` : ''}
+                            <div style="color:#aaa; font-size:0.82rem;">${escapeHtml(a.text)}</div>
+                        </div>
+                        <button class="btn btn-danger" style="flex-shrink:0; padding:6px 12px; font-size:0.78rem; margin-left:12px;"
+                            onclick="deleteAnnouncement('${a.id}')">🗑</button>
+                    </div>
+                `).join('');
+            } catch (err) {
+                listEl.innerHTML = `<p style="color:#ff6b6b;">Error: ${err.message}</p>`;
+            }
+        }
+
+        function annTemplate(type) {
+            const typeEl  = document.getElementById('ann-type');
+            const titleEl = document.getElementById('ann-title');
+            const textEl  = document.getElementById('ann-text');
+            if (type === 'result') {
+                typeEl.value  = 'hot';
+                titleEl.value = '⚽ Match Result';
+                textEl.value  = 'Mexico 2 – 1 South Africa · Group A';
+            } else if (type === 'leaderboard') {
+                typeEl.value  = 'announce';
+                titleEl.value = '🏆 Leaderboard Update';
+                textEl.value  = 'Safvan leads with 24 pts! Check the leaderboard.';
+            } else if (type === 'reminder') {
+                typeEl.value  = 'tip';
+                titleEl.value = '⏰ Predict Now!';
+                textEl.value  = 'Mexico vs South Africa kicks off at 12:30 AM IST. Submit your prediction!';
+            }
+            updateAnnPreview();
+            document.getElementById('ann-text').focus();
+        }
+
+        function updateAnnPreview() {
+            const type  = document.getElementById('ann-type').value;
+            const title = document.getElementById('ann-title').value.trim();
+            const text  = document.getElementById('ann-text').value.trim();
+            const color = typeColors[type] || '#60a5fa';
+            const label = typeLabels[type] || type;
+            document.getElementById('ann-preview-badge').style.color = color;
+            document.getElementById('ann-preview-badge').textContent = label;
+            document.getElementById('ann-preview-text').textContent =
+                (title ? title + ' — ' : '') + (text || 'Your text will appear here…');
+            const len = (title ? title + ' — ' : '').length + text.length;
+            const countEl = document.getElementById('ann-char-count');
+            countEl.textContent = len + ' chars';
+            countEl.style.color = len > 100 ? '#ff6b6b' : len > 70 ? '#ffd200' : '#aaa';
+        }
+
+        async function addAnnouncement() {
+            const type  = document.getElementById('ann-type').value;
+            const title = document.getElementById('ann-title').value.trim();
+            const text  = document.getElementById('ann-text').value.trim();
+            const statusEl = document.getElementById('ann-status');
+            const btn = document.querySelector('[onclick="addAnnouncement()"]');
+
+            if (!text) {
+                statusEl.innerHTML = '<span style="color:#ff6b6b;">Please fill in the text field.</span>';
+                return;
+            }
+            btn.disabled = true;
+            btn.textContent = 'Saving…';
+            statusEl.innerHTML = '';
+            try {
+                const res = await adminPost('/api/announcements', { type, title, text });
+                const data = res.json();
+                if (!data.success) throw new Error(data.message);
+                btn.textContent = '✅ Added!';
+                setTimeout(() => { btn.textContent = '➕ Add'; btn.disabled = false; }, 1500);
+                statusEl.innerHTML = '';
+                document.getElementById('ann-title').value = '';
+                document.getElementById('ann-text').value = '';
+                updateAnnPreview();
+                cacheInvalidate('announcements');
+                loadAnnouncements();
+            } catch (err) {
+                btn.textContent = '➕ Add';
+                btn.disabled = false;
+                statusEl.innerHTML = `<span style="color:#ff6b6b;">Error: ${err.message}</span>`;
+            }
+        }
+
+        async function deleteAnnouncement(id) {
+            const confirmed = await modalConfirm('🗑️', 'Delete this announcement?');
+            if (!confirmed) return;
+            try {
+                const res = await adminDelete(`/api/announcements/${encodeURIComponent(id)}`);
+                const data = res.json();
+                if (!data.success) throw new Error(data.message);
+                cacheInvalidate('announcements');
+                loadAnnouncements();
+            } catch (err) {
+                modalAlert('❌', 'Error: ' + err.message);
+            }
+        }
+
+        async function deleteAllAnnouncements() {
+            const confirmed = await modalConfirm('🗑️', 'Delete ALL announcements? This cannot be undone.');
+            if (!confirmed) return;
+            try {
+                const res = await adminPost('/api/reset', { target: 'announcements' });
+                const data = res.json();
+                if (!data.success) throw new Error(data.message);
+                cacheInvalidate('announcements');
+                loadAnnouncements();
+            } catch (err) {
+                modalAlert('❌', 'Error: ' + err.message);
+            }
+        }
+
+        // ── Startup init (server already enforces auth) ───────────
+        document.addEventListener('DOMContentLoaded', () => {
+            prefetchAll();
+            loadDashboard();
+        });
+    </script>
+</body>
+</html>

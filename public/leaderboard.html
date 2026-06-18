@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leaderboard — World Cup 2026</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ── Leaderboard page-specific styles ── */
+        .container {
+            padding-top: 52px; /* clear the 36px fixed ticker + breathing room */
+        }
+        .lb-page-header {
+            text-align: center;
+            padding: 30px 0 20px;
+        }
+        .lb-page-header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #fff;
+            text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+        }
+        .lb-page-header p {
+            margin-top: 8px;
+            font-size: 0.9rem;
+            color: #c0c8e0;
+            letter-spacing: 0.08em;
+        }
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 20px;
+            padding: 8px 18px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 50px;
+            color: #c0c8e0;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: background 0.2s, color 0.2s;
+        }
+        .back-btn:hover {
+            background: rgba(255,255,255,0.13);
+            color: #fff;
+        }
+
+        /* Tournament selector */
+        .lb-filters {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .lb-filter-btn {
+            padding: 8px 20px;
+            border: 1px solid rgba(255,210,0,0.35);
+            border-radius: 50px;
+            background: transparent;
+            color: #aaa;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .lb-filter-btn:hover {
+            border-color: #ffd200;
+            color: #ffd200;
+        }
+        .lb-filter-btn.active {
+            background: rgba(255,210,0,0.15);
+            border-color: #ffd200;
+            color: #ffd200;
+        }
+
+        /* Stats bar */
+        .lb-stats-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .lb-stat-card {
+            flex: 1;
+            min-width: 120px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 14px;
+            padding: 14px 16px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .lb-stat-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #ffd200;
+            line-height: 1.1;
+        }
+        .lb-stat-label {
+            font-size: 0.7rem;
+            color: #8a9bbf;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-top: 4px;
+        }
+
+        /* Main table card */
+        .lb-card {
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.13);
+            border-radius: 20px;
+            overflow: hidden;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+        .lb-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 24px 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .lb-card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #ffd200;
+        }
+        .lb-last-updated {
+            font-size: 0.72rem;
+            color: #666;
+        }
+        .lb-search {
+            padding: 7px 14px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 8px;
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.82rem;
+            outline: none;
+            width: 180px;
+            transition: border-color 0.2s;
+        }
+        .lb-search:focus {
+            border-color: rgba(255,210,0,0.5);
+        }
+        .lb-search::placeholder { color: #555; }
+
+        /* Table */
+        .lb-table-wrap {
+            overflow-x: auto;
+        }
+        table.lb-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .lb-table thead tr {
+            background: rgba(255,210,0,0.06);
+        }
+        .lb-table th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #ffd200;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            white-space: nowrap;
+            border-bottom: 1px solid rgba(255,210,0,0.2);
+        }
+        .lb-table th.th-center { text-align: center; }
+        .lb-table td {
+            padding: 13px 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            font-size: 0.88rem;
+            vertical-align: middle;
+        }
+        .lb-table td.td-center { text-align: center; }
+        .lb-table tbody tr {
+            transition: background 0.15s;
+        }
+        .lb-table tbody tr:hover {
+            background: rgba(255,255,255,0.04);
+        }
+        .lb-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Rank cell */
+        .lb-rank {
+            font-size: 1.2rem;
+            text-align: center;
+            min-width: 36px;
+        }
+        .lb-rank-num {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #666;
+        }
+
+        /* Top 3 rows */
+        .lb-table tbody tr.rank-gold td   { color: #ffd700; }
+        .lb-table tbody tr.rank-gold .lb-name { font-weight: 700; }
+        .lb-table tbody tr.rank-silver td { color: #c0c0c0; }
+        .lb-table tbody tr.rank-bronze td { color: #cd7f32; }
+
+        /* Name cell */
+        .lb-name-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .lb-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f7971e, #ffd200);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #1a1a2e;
+            flex-shrink: 0;
+        }
+        .lb-name { color: #e8e8f0; }
+        .lb-phone { font-size: 0.72rem; color: #556; margin-top: 2px; }
+
+        /* Points cell */
+        .lb-pts {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #2ed573;
+        }
+
+        /* Bar chart mini */
+        .lb-bar-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 100px;
+        }
+        .lb-bar-bg {
+            flex: 1;
+            height: 6px;
+            background: rgba(255,255,255,0.07);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .lb-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            background: linear-gradient(90deg, #f7971e, #ffd200);
+            transition: width 0.8s ease;
+        }
+
+        /* Empty / loading / no-results states */
+        .lb-empty {
+            padding: 60px 20px;
+            text-align: center;
+            color: #556;
+            font-size: 0.9rem;
+        }
+        .lb-empty-icon { font-size: 2.5rem; margin-bottom: 12px; }
+
+        /* Podium section (top 3) */
+        .lb-podium {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 12px;
+            padding: 24px 16px 0;
+            margin-bottom: 28px;
+        }
+        .podium-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .podium-medal { font-size: 2rem; }
+        .podium-name {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #fff;
+            max-width: 90px;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .podium-pts {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #2ed573;
+        }
+        .podium-block {
+            border-radius: 10px 10px 0 0;
+            width: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: rgba(0,0,0,0.4);
+        }
+        .podium-1 .podium-block { height: 80px; background: linear-gradient(to bottom, #ffd700, #f0a500); }
+        .podium-2 .podium-block { height: 60px; background: linear-gradient(to bottom, #c0c0c0, #909090); }
+        .podium-3 .podium-block { height: 44px; background: linear-gradient(to bottom, #cd7f32, #9a5a1e); }
+        .podium-hidden { visibility: hidden; }
+
+        @media (max-width: 600px) {
+            .lb-stats-row { gap: 8px; }
+            .lb-stat-card { padding: 10px 12px; }
+            .lb-stat-value { font-size: 1.4rem; }
+            .lb-table th, .lb-table td { padding: 10px 10px; }
+            .lb-search { width: 130px; }
+            .lb-bar-wrap { display: none; }
+            .col-progress { display: none; }
+            .lb-phone { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated background particles -->
+    <div class="bg-particles">
+        <div class="particle">⚽</div>
+        <div class="particle">🏆</div>
+        <div class="particle">⚽</div>
+        <div class="particle">🥅</div>
+        <div class="particle">⚽</div>
+        <div class="particle">🏆</div>
+        <div class="particle">⚽</div>
+        <div class="particle">🥅</div>
+    </div>
+
+    <!-- Announcements Ticker -->
+    <div class="ticker-bar" id="announcements-panel">
+        <div class="ticker-label">📢 LIVE</div>
+        <div class="ticker-track">
+            <div class="ticker-content" id="announcements-list"></div>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <!-- Back link -->
+        <a href="/" class="back-btn">← Back to Predictions</a>
+
+        <!-- Page header -->
+        <header class="lb-page-header">
+            <h1>🏆 <span class="title-gold">Leaderboard</span></h1>
+            <p>✦ FIFA World Cup 2026 — Who's leading the pack? ✦</p>
+        </header>
+
+        <!-- Tournament filter buttons (populated by JS if multiple tournaments) -->
+        <div class="lb-filters" id="lb-filters" style="display:none;"></div>
+
+        <!-- Stats summary row -->
+        <div class="lb-stats-row">
+            <div class="lb-stat-card">
+                <div class="lb-stat-value" id="stat-players">—</div>
+                <div class="lb-stat-label">Players</div>
+            </div>
+            <div class="lb-stat-card">
+                <div class="lb-stat-value" id="stat-top-pts">—</div>
+                <div class="lb-stat-label">Top Score</div>
+            </div>
+            <div class="lb-stat-card">
+                <div class="lb-stat-value" id="stat-exact">—</div>
+                <div class="lb-stat-label">Exact Scores</div>
+            </div>
+            <div class="lb-stat-card">
+                <div class="lb-stat-value" id="stat-avg">—</div>
+                <div class="lb-stat-label">Avg Points</div>
+            </div>
+        </div>
+
+        <!-- Podium (top 3) -->
+        <div class="lb-podium" id="lb-podium" style="display:none;"></div>
+
+        <!-- Main leaderboard card -->
+        <div class="lb-card">
+            <div class="lb-card-header">
+                <span class="lb-card-title">📋 Full Standings</span>
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <input type="text" class="lb-search" id="lb-search" placeholder="🔍 Search player…">
+                    <span class="lb-last-updated" id="lb-updated"></span>
+                </div>
+            </div>
+            <div class="lb-table-wrap">
+                <table class="lb-table">
+                    <thead>
+                        <tr>
+                            <th class="th-center">#</th>
+                            <th>Player</th>
+                            <th class="th-center">Points</th>
+                            <th class="th-center">Exact</th>
+                            <th class="th-center">Winners</th>
+                            <th class="th-center">Played</th>
+                            <th class="col-progress">Progress</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lb-tbody">
+                        <tr><td colspan="7" class="lb-empty">
+                            <div class="lb-empty-icon">⏳</div>
+                            <div>Loading leaderboard…</div>
+                        </td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Bottom padding for sponsor bar -->
+        <div style="height: 20px;"></div>
+
+    </div><!-- end .container -->
+
+    <!-- ── Player Detail Modal ── -->
+    <div id="player-modal" class="pmodal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="pmodal-title">
+        <div class="pmodal-box">
+            <div class="pmodal-header">
+                <div>
+                    <div id="pmodal-title" class="pmodal-name"></div>
+                    <div class="pmodal-sub">Prediction History</div>
+                </div>
+                <button class="pmodal-close" id="pmodal-close" aria-label="Close">✕</button>
+            </div>
+            <div class="pmodal-stats-row" id="pmodal-stats"></div>
+            <div class="pmodal-body" id="pmodal-body">
+                <div class="lb-empty"><div class="lb-empty-icon">⏳</div><div>Loading…</div></div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* ── Player modal ── */
+        .pmodal-backdrop {
+            position: fixed; inset: 0; z-index: 9999;
+            background: rgba(0,0,0,0.75);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            display: flex; align-items: center; justify-content: center;
+            padding: 16px;
+            animation: fadeIn 0.15s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .pmodal-box {
+            background: linear-gradient(160deg, #1a1f35 0%, #141929 100%);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 20px;
+            width: 100%; max-width: 640px;
+            max-height: 85vh;
+            display: flex; flex-direction: column;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            animation: slideUp 0.2s ease;
+        }
+        @keyframes slideUp { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .pmodal-header {
+            display: flex; align-items: flex-start; justify-content: space-between;
+            padding: 20px 22px 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            flex-shrink: 0;
+        }
+        .pmodal-name {
+            font-size: 1.25rem; font-weight: 800; color: #ffd200;
+        }
+        .pmodal-sub {
+            font-size: 0.75rem; color: #8a9bbf; margin-top: 2px; letter-spacing: 0.06em;
+        }
+        .pmodal-close {
+            background: rgba(255,255,255,0.07); border: none; color: #aaa;
+            width: 30px; height: 30px; border-radius: 50%; font-size: 0.85rem;
+            cursor: pointer; flex-shrink: 0; transition: background 0.2s, color 0.2s;
+        }
+        .pmodal-close:hover { background: rgba(255,255,255,0.14); color: #fff; }
+        .pmodal-stats-row {
+            display: flex; gap: 10px; padding: 14px 22px 12px; flex-wrap: wrap;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            flex-shrink: 0;
+        }
+        .pmodal-stat {
+            flex: 1; min-width: 80px;
+            background: rgba(255,255,255,0.05); border-radius: 10px;
+            padding: 10px 12px; text-align: center;
+        }
+        .pmodal-stat-val { font-size: 1.3rem; font-weight: 800; color: #ffd200; }
+        .pmodal-stat-lbl { font-size: 0.65rem; color: #8a9bbf; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+        .pmodal-body {
+            overflow-y: auto; padding: 14px 22px 20px; flex: 1;
+        }
+
+        /* Match rows inside modal */
+        .pm-row {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 6px 12px;
+            align-items: center;
+        }
+        .pm-row.pm-exact   { border-color: rgba(46,213,115,0.35); background: rgba(46,213,115,0.05); }
+        .pm-row.pm-winner  { border-color: rgba(255,210,0,0.3);   background: rgba(255,210,0,0.04); }
+        .pm-row.pm-wrong   { border-color: rgba(255,107,107,0.25); background: rgba(255,107,107,0.03); }
+        .pm-row.pm-pending { border-color: rgba(255,255,255,0.07); }
+        .pm-teams {
+            font-size: 0.88rem; font-weight: 700; color: #e0e0f0; white-space: nowrap;
+            overflow: hidden; text-overflow: ellipsis;
+        }
+        .pm-meta { font-size: 0.68rem; color: #667; margin-top: 2px; }
+        .pm-scores {
+            display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0;
+        }
+        .pm-score-line {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 0.78rem;
+        }
+        .pm-score-label { color: #667; font-size: 0.68rem; min-width: 42px; text-align: right; }
+        .pm-score-val {
+            font-weight: 700; font-size: 0.88rem;
+            background: rgba(255,255,255,0.07);
+            border-radius: 6px; padding: 2px 8px;
+            min-width: 48px; text-align: center;
+        }
+        .pm-score-val.actual { color: #ffd200; background: rgba(255,210,0,0.1); }
+        .pm-pts-badge {
+            font-size: 0.72rem; font-weight: 700; border-radius: 20px; padding: 3px 10px;
+            white-space: nowrap;
+        }
+        .pm-pts-badge.pts-exact   { background: rgba(46,213,115,0.2); color: #2ed573; }
+        .pm-pts-badge.pts-winner  { background: rgba(255,210,0,0.15); color: #ffd200; }
+        .pm-pts-badge.pts-zero    { background: rgba(255,107,107,0.15); color: #ff6b6b; }
+        .pm-pts-badge.pts-pending { background: rgba(255,255,255,0.07); color: #666; }
+        .pm-result-icon { font-size: 1rem; }
+
+        @media (max-width: 480px) {
+            .pmodal-box { border-radius: 16px; }
+            .pmodal-header { padding: 16px 16px 12px; }
+            .pmodal-body { padding: 12px 12px 16px; }
+            .pmodal-stats-row { padding: 12px 14px 10px; }
+            .pm-row { padding: 10px 12px; }
+        }
+    </style>
+
+    <!-- Bottom Sponsorship Ticker -->
+    <div class="sponsor-bar">
+        <div class="sponsor-label">🤝 SPONSORS</div>
+        <div class="sponsor-track">
+            <div class="sponsor-content">
+                <span class="sponsor-item">⚡ <b>QuickGoal™</b> — Bet faster than you think</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">🍔 <b>HatTrick Burger</b> — 3 patties or nothing</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">💈 <b>OffsideSalon</b> — Always one step behind the trend</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">🚕 <b>RedCardCabs</b> — We get you out of the game fast</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">💊 <b>PenaltyPharmacy</b> — Pain relief in extra time</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">🧦 <b>YellowCardSocks</b> — Warned once, worn twice</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">🧃 <b>GoalJuice™</b> — Drink it before the final whistle</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">🏨 <b>CornerKick Hotel</b> — Awkward location, great views</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">📱 <b>VAR Technologies</b> — We review every bad decision</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">🧠 <b>NaseebAI™</b> — Predictions powered by poetry</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item" style="color:#ffd200;">📢 <b>Your Ad Here!</b> — For sponsorship &amp; ads contact <b style="color:#fff;">Siva</b> or <b style="color:#fff;">Safvan</b></span>
+                <span class="sponsor-sep">|</span>
+                <!-- duplicate for seamless loop -->
+                <span class="sponsor-item">⚡ <b>QuickGoal™</b> — Bet faster than you think</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">🍔 <b>HatTrick Burger</b> — 3 patties or nothing</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">💈 <b>OffsideSalon</b> — Always one step behind the trend</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">🚕 <b>RedCardCabs</b> — We get you out of the game fast</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">💊 <b>PenaltyPharmacy</b> — Pain relief in extra time</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">🧦 <b>YellowCardSocks</b> — Warned once, worn twice</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">🧃 <b>GoalJuice™</b> — Drink it before the final whistle</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">🏨 <b>CornerKick Hotel</b> — Awkward location, great views</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">📱 <b>VAR Technologies</b> — We review every bad decision</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">🧠 <b>NaseebAI™</b> — Predictions powered by poetry</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item" style="color:#ffd200;">📢 <b>Your Ad Here!</b> — For sponsorship &amp; ads contact <b style="color:#fff;">Siva</b> or <b style="color:#fff;">Safvan</b></span>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="leaderboard-page.js"></script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>World Cup Prediction</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Animated background particles -->
+    <div class="bg-particles">
+        <div class="particle">⚽</div>
+        <div class="particle">🏆</div>
+        <div class="particle">⚽</div>
+        <div class="particle">🥅</div>
+        <div class="particle">⚽</div>
+        <div class="particle">🏆</div>
+        <div class="particle">⚽</div>
+        <div class="particle">🥅</div>
+    </div>
+
+    <!-- Announcements Ticker (top marquee) -->
+    <div class="ticker-bar" id="announcements-panel">
+        <div class="ticker-label">📢 LIVE</div>
+        <div class="ticker-track">
+            <div class="ticker-content" id="announcements-list"></div>
+        </div>
+    </div>
+
+    <div class="page-layout">
+        <!-- LEFT: Leaderboard widget -->
+        <aside class="sidebar sidebar-left" id="sidebar-leaderboard">
+            <div class="widget">
+                <div class="widget-title">🏆 Leaderboard</div>
+                <div id="sidebar-lb-body" class="widget-lb-list">
+                    <p class="widget-loading">Loading...</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CENTRE: main content -->
+        <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <img
+                src="trophy.svg"
+                alt="FIFA World Cup 2026"
+                class="trophy-bounce"
+            >
+            <h1>World Cup 2026 <span class="title-gold">Prediction</span></h1>
+            <p class="tagline">✦ Predict. Compete. Glory awaits! ✦</p>
+            <a href="/leaderboard" style="display:inline-flex; align-items:center; gap:6px; margin-top:14px; padding:8px 20px; background:rgba(255,210,0,0.12); border:1px solid rgba(255,210,0,0.4); border-radius:50px; color:#ffd200; text-decoration:none; font-size:0.85rem; font-weight:700; letter-spacing:0.04em; transition:background 0.2s;" onmouseover="this.style.background='rgba(255,210,0,0.22)'" onmouseout="this.style.background='rgba(255,210,0,0.12)'">🏆 View Leaderboard →</a>
+        </header>
+
+        <!-- Shared user-info (name + phone) — filled once, applied to all match submissions -->
+        <div id="user-info-panel" style="margin:18px 0 10px; padding:14px 20px; background:rgba(255,255,255,0.06); border-radius:14px; border:1px solid rgba(255,255,255,0.1); backdrop-filter:blur(10px);">
+            <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+                <span style="font-size:0.82rem; color:#aaa; white-space:nowrap; font-weight:600;">👤 Your Info <span id="user-verified-badge" title="Recognised" style="display:none; align-items:center; justify-content:center; width:16px; height:16px; background:#2ed573; border-radius:50%; font-size:0.65rem; color:#000; font-weight:900; vertical-align:middle; margin-left:4px;">&#10003;</span></span>
+                <div style="flex:1; min-width:160px;">
+                    <input type="text" id="shared-name" placeholder="Your name" maxlength="50" autocomplete="name"
+                        style="width:100%; padding:8px 12px; border:1px solid rgba(255,255,255,0.15); border-radius:8px; background:rgba(255,255,255,0.08); color:#fff; font-family:inherit; font-size:0.9rem;">
+                </div>
+                <div style="flex:1; min-width:160px;">
+                    <input type="tel" id="shared-phone" placeholder="10-digit phone" pattern="[0-9]{10}" maxlength="10" autocomplete="tel"
+                        style="width:100%; padding:8px 12px; border:1px solid rgba(255,255,255,0.15); border-radius:8px; background:rgba(255,255,255,0.08); color:#fff; font-family:inherit; font-size:0.9rem;">
+                </div>
+            </div>
+            <div id="shared-user-error" class="form-error hidden" style="margin-top:8px;"></div>
+        </div>
+        <!-- Returning user: find predictions on a fresh browser -->
+        <div id="find-my-predictions" style="margin:0 0 14px; padding:14px 18px; background:rgba(255,210,0,0.07); border-radius:14px; border:1px solid rgba(255,210,0,0.2);">
+            <div style="font-size:0.82rem; color:#ffd200; font-weight:700; margin-bottom:10px;">🔍 Already predicted before? Find your predictions</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <input type="tel" id="find-phone" placeholder="Enter your 10-digit phone" pattern="[0-9]{10}" maxlength="10" autocomplete="tel"
+                    style="flex:1; min-width:180px; padding:8px 12px; border:1px solid rgba(255,210,0,0.3); border-radius:8px; background:rgba(255,255,255,0.06); color:#fff; font-family:inherit; font-size:0.9rem;"
+                    onkeydown="if(event.key==='Enter') findMyPredictions()">
+                <button onclick="findMyPredictions()" style="padding:8px 18px; background:linear-gradient(135deg,#f7971e,#ffd200); border:none; border-radius:8px; color:#1a1a2e; font-weight:700; font-family:inherit; font-size:0.9rem; cursor:pointer; white-space:nowrap;">🔍 Find</button>
+            </div>
+            <div id="find-result" style="margin-top:10px; font-size:0.82rem;"></div>
+        </div>
+        <!-- Badge shown when multiple matches are open for prediction -->
+        <div id="matches-open-badge"></div>
+        <!-- Match cards injected by script.js -->
+        <div id="matches-container"></div>
+        <!-- Mobile swipe hint (hidden by JS once user swipes, only shown when multiple matches) -->
+        <div id="swipe-hint">👉 Swipe for next match</div>
+        <!-- Mobile carousel dot indicators -->
+        <div id="match-dots"></div>
+
+        <!-- Loading -->
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Loading upcoming matches...</p>
+        </div>
+
+        <!-- Error -->
+        <div id="error-message" class="error-message hidden">
+            <h2>⚽ No Upcoming Matches</h2>
+            <p>Check back soon — new match cards appear automatically!</p>
+            <button class="btn-retry" onclick="location.reload()">↺ Refresh</button>
+        </div>
+    </div><!-- end .container -->
+
+        <!-- RIGHT: Last match result widget -->
+        <aside class="sidebar sidebar-right" id="sidebar-last-result">
+            <div class="widget">
+                <div class="widget-title">🏁 Last Result</div>
+                <div id="sidebar-last-result-body" class="widget-match-list">
+                    <p class="widget-loading">Loading...</p>
+                </div>
+            </div>
+        </aside>
+
+    </div><!-- end .page-layout -->
+    <!-- Confetti canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Leader Mocking Splash -->
+    <div id="leader-splash" class="leader-splash hidden" onclick="dismissLeaderSplash()">
+        <div class="leader-splash-card">
+            <div class="leader-splash-avatars" id="splash-avatars"></div>
+            <div class="leader-splash-crown">👑</div>
+            <div class="leader-splash-pts" id="splash-pts"></div>
+            <div class="leader-splash-msg" id="splash-msg"></div>
+            <a href="/leaderboard" class="leader-splash-lb-btn" onclick="event.stopPropagation()">🏆 See Full Leaderboard →</a>
+            <div class="leader-splash-hint">Tap anywhere to dismiss</div>
+            <div class="leader-splash-bar"><div class="leader-splash-bar-fill" id="splash-bar-fill"></div></div>
+        </div>
+    </div>
+
+    <!-- Bottom Sponsorship Ticker -->
+    <div class="sponsor-bar">
+        <div class="sponsor-label">🤝 SPONSORS</div>
+        <div class="sponsor-track">
+            <div class="sponsor-content">
+                <span class="sponsor-item">⚡ <b>QuickGoal™</b> — Bet faster than you think</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">🍔 <b>HatTrick Burger</b> — 3 patties or nothing</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">💈 <b>OffsideSalon</b> — Always one step behind the trend</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">🚕 <b>RedCardCabs</b> — We get you out of the game fast</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">💊 <b>PenaltyPharmacy</b> — Pain relief in extra time</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">🧦 <b>YellowCardSocks</b> — Warned once, worn twice</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">🧃 <b>GoalJuice™</b> — Drink it before the final whistle</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">🏨 <b>CornerKick Hotel</b> — Awkward location, great views</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">📱 <b>VAR Technologies</b> — We review every bad decision</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">🧠 <b>NaseebAI™</b> — Predictions powered by poetry</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item" style="color:#ffd200;">📢 <b>Your Ad Here!</b> — For sponsorship &amp; ads contact <b style="color:#fff;">Siva</b> or <b style="color:#fff;">Safvan</b></span>
+                <span class="sponsor-sep">|</span>
+                <!-- duplicate for seamless loop -->
+                <span class="sponsor-item">⚡ <b>QuickGoal™</b> — Bet faster than you think</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">🍔 <b>HatTrick Burger</b> — 3 patties or nothing</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">💈 <b>OffsideSalon</b> — Always one step behind the trend</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">🚕 <b>RedCardCabs</b> — We get you out of the game fast</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">💊 <b>PenaltyPharmacy</b> — Pain relief in extra time</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">🧦 <b>YellowCardSocks</b> — Warned once, worn twice</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">🧃 <b>GoalJuice™</b> — Drink it before the final whistle</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">🏨 <b>CornerKick Hotel</b> — Awkward location, great views</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">📱 <b>VAR Technologies</b> — We review every bad decision</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item">🧠 <b>NaseebAI™</b> — Predictions powered by poetry</span>
+                <span class="sponsor-sep">|</span>
+                <span class="sponsor-item" style="color:#ffd200;">📢 <b>Your Ad Here!</b> — For sponsorship &amp; ads contact <b style="color:#fff;">Siva</b> or <b style="color:#fff;">Safvan</b></span>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

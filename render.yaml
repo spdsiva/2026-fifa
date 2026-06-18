@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: worldcup-prediction-app
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ADMIN_PASSWORD
+        generateValue: false
+        # Set this in Render dashboard — do NOT put real password here
+        value: changeme
+      - key: ADMIN_TOKEN
+        generateValue: false
+        # Set this in Render dashboard
+        value: changeme-token
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DB_PATH
+        value: /opt/render/project/data/worldcup.db
+    disk:
+      name: db-data
+      mountPath: /opt/render/project/data
+      sizeGB: 1
